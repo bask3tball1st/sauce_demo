@@ -11,14 +11,23 @@ class BasePage:
 
     def load(self):
         self.driver.get(self.BASE_URL + self.PATH)
-        return self.driver
+        return self
 
-    def _is_loaded(self, locator) -> bool:
+    def _is_loaded(self, locator):
         try:
             self.wait.until(EC.visibility_of_element_located(locator))
-            return True
+            return self
         except TimeoutException as err:
             raise AssertionError(f"Page not loaded: {err}")
+
+    def is_visible(self, locator, timeout = 2):
+        try:
+            WebDriverWait(self.driver, timeout).until(
+                EC.visibility_of_element_located(locator)
+            )
+            return True
+        except TimeoutException:
+            return False
 
     def find_elem(self, locator):
         return self.driver.find_element(*locator)
@@ -39,3 +48,8 @@ class BasePage:
         field.clear()
         field.send_keys(text)
         return field
+
+    def _cart_badge_count(self, locator):
+        if self.is_visible(locator):
+            return int(self.get_text(locator))
+        return 0
